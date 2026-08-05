@@ -1,3 +1,4 @@
+import { AdminGate } from "@/src/components/adminComponents/AdminGate";
 import { AdminUserList } from "@/src/components/adminComponents/AdminUserList";
 import { useAuth } from "@/src/context/AuthContext";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -99,7 +100,7 @@ export default function AdminUsersScreen() {
   );
 
   return (
-    <View>
+    <AdminGate>
       <View style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.title}>Users Management</Text>
@@ -183,7 +184,7 @@ export default function AdminUsersScreen() {
           )}
         </ScrollView>
       </View>
-    </View>
+    </AdminGate>
   );
 }
 

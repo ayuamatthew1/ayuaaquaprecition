@@ -85,7 +85,9 @@ export default function AdminDashboardScreen() {
 
   if (!hasAccess) {
     return (
-      <View style={styles.container} />
+      <View style={styles.container} >
+        YOU DON'T HAVE SUFFICIENT ACCESS TO VIEW THIS PAGE.
+      </View>
     );
   }
 
@@ -98,7 +100,7 @@ export default function AdminDashboardScreen() {
         <View style={styles.header}>
           <View>
             <Text style={styles.greeting}>
-              Welcome back, {user?.firstName}! 👋
+              Welcome back, {user?.firstName}!
             </Text>
             <Text style={styles.role}>{user?.role} Dashboard</Text>
           </View>
@@ -114,6 +116,12 @@ export default function AdminDashboardScreen() {
 
         <View style={styles.quickAccessSection}>
           <Text style={styles.sectionTitle}>Quick Access</Text>
+          <View style={{ flex: 1, flexDirection: "row", gap: 5, justifyContent: "flex-start" }}>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((_item, i) => (
+
+              <View key={i} style={{ width: 5, height: 5, backgroundColor: "red", marginBottom: 20, }} />
+            ))}
+          </View>
           <View style={styles.quickAccessGrid}>
             <QuickAccessButton
               icon="account-multiple"
@@ -122,7 +130,7 @@ export default function AdminDashboardScreen() {
               onPress={() => router.push("admin/users" as any)}
             />
             <QuickAccessButton
-              icon="farm"
+              icon="fish"
               label="Farms"
               color="#27ae60"
               onPress={() => router.push("admin/farms" as any)}
@@ -185,6 +193,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#f8f9fa",
   },
   loadingContainer: {
+    height: 100,
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
@@ -224,11 +233,13 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#2c3e50",
     marginBottom: 12,
+    letterSpacing: 3,
+
   },
   quickAccessGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 12,
+    gap: 10,
     justifyContent: "space-between",
   },
   quickAccessButton: {

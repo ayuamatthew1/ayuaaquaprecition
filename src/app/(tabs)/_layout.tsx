@@ -5,10 +5,7 @@ import { Tabs } from "expo-router"
 
 export default function TabsLayout() {
     const { user } = useAuth()
-    const isAdmin =
-        user?.role === "ADMIN" ||
-        user?.role === "SUPER_ADMIN";
-
+    const isAdmin = user?.role === "ADMIN" || user?.role === "SUPER_ADMIN";
     return (
         <Tabs
             screenOptions={{
@@ -68,18 +65,13 @@ export default function TabsLayout() {
 
             {isAdmin && (
                 <Tabs.Screen
-                    name="admin/dashboard"
+                    name="admin-redirect"
                     options={{
                         title: 'Admin',
                         tabBarIcon: ({ size, color }) => <Ionicons
-                            name="shield-outline" size={size} color={color} />
+                            name="apps"
+                            size={size} color={color} />
                     }}
-                    listeners={({ navigation }) => ({
-                        tabPress: (e) => {
-                            e.preventDefault()
-                            navigation.navigate("admin-stack", { screen: "dashboard" })
-                        }
-                    })}
                 />
             )}
 

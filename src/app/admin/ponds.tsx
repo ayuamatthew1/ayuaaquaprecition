@@ -1,3 +1,4 @@
+import { AdminGate } from "@/src/components/adminComponents/AdminGate";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
 import {
@@ -37,7 +38,7 @@ export default function AdminPondsScreen() {
   };
 
   return (
-    <View>
+    <AdminGate>
       <View style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.title}>Pond Management</Text>
@@ -65,7 +66,7 @@ export default function AdminPondsScreen() {
           )}
         </ScrollView>
       </View>
-    </View>
+    </AdminGate>
   );
 }
 

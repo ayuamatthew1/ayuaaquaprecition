@@ -44,21 +44,14 @@ export default function SettingsScreen() {
   } = useAuth();
 
   const [farm, setFarm] = useState<Farm | null>(null);
-
   const [devices, setDevices] = useState<Device[]>([]);
-
   const [loading, setLoading] = useState(true);
-
   const [refreshing, setRefreshing] = useState(false);
-
   const [saving, setSaving] = useState(false);
-
   const [notificationsEnabled, setNotificationsEnabled] =
     useState(true);
-
   const [farmModalVisible, setFarmModalVisible] =
     useState(false);
-
   const [deviceModalVisible, setDeviceModalVisible] =
     useState(false);
 
@@ -258,6 +251,7 @@ export default function SettingsScreen() {
                   lastName:
                     user.lastName,
                   email: user.email,
+                  role: user.role
                 }
               : null
           }

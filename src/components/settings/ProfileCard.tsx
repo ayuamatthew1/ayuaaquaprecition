@@ -13,6 +13,7 @@ export interface UserProfile {
   firstName: string;
   lastName: string;
   email: string;
+  role: string
 }
 
 interface ProfileCardProps {
@@ -51,7 +52,7 @@ export default function ProfileCard({
             <>
               <Text style={styles.name}>
                 {user
-                  ? `${user.firstName} ${user.lastName}`
+                  ? `${user.firstName} | Role: ${user.role}`
                   : "Unknown User"}
               </Text>
 

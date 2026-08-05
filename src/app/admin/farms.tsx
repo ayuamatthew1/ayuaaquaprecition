@@ -1,5 +1,7 @@
 import { AdminFarmList } from "@/src/components/adminComponents/AdminFarmList";
+import { AdminGate } from "@/src/components/adminComponents/AdminGate";
 import { useAuth } from "@/src/context/AuthContext";
+import { theme } from "@/src/theme/theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
@@ -38,9 +40,11 @@ export default function AdminFarmsScreen() {
       if (!response.ok) throw new Error("Failed to fetch farms");
 
       const json = await response.json();
+      console.log("Json Data: ", json)
       if (json.success && json.data) {
         setFarms(json.data.farms);
       }
+      console.log("FArms: ", farms)
     } catch (error) {
       console.error("Error fetching farms:", error);
     } finally {
@@ -87,7 +91,7 @@ export default function AdminFarmsScreen() {
   );
 
   return (
-    <View>
+    <AdminGate>
       <View style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.title}>Farms Management</Text>
@@ -105,7 +109,6 @@ export default function AdminFarmsScreen() {
               placeholderTextColor="#bdc3c7"
             />
           </View>
-
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.statusFilters}>
             <TouchableOpacity
               style={[
@@ -171,14 +174,15 @@ export default function AdminFarmsScreen() {
           )}
         </ScrollView>
       </View>
-    </View>
+    </AdminGate>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f8f9fa",
+    backgroundColor: theme.colors.background,
+    justifyContent: "center",
   },
   header: {
     paddingHorizontal: 16,

@@ -90,7 +90,7 @@ export default function AddFishModal({
                   onChangeText={setSpecie}
                 />
                 <FormInput
-                  label="FIsh bread (Optional)"
+                  label="Fish bread (Optional)"
                   value={breed}
                   placeholder="Breed eg. Clarias gariepinus..."
                   onChangeText={setBreed}

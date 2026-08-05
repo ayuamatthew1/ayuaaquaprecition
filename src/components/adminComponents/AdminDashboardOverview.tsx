@@ -1,6 +1,7 @@
+import { theme } from "@/src/theme/theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 interface StatCardProps {
   label: string;
@@ -55,71 +56,77 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <Text style={styles.title}>Dashboard Overview</Text>
+      {
+        loading ? (
+          <ActivityIndicator size={"large"} color={theme.colors.primary} />
+        ) : (
+          <View style={styles.grid}>
+            <View style={styles.row}>
+              <View style={styles.cardWrapper}>
+                <StatCard
+                  label="Total Users"
+                  value={stats.totalUsers || 0}
+                  icon="account-multiple"
+                  color="#3498db"
+                  onPress={() => onStatPress?.("users")}
+                />
+              </View>
+              <View style={styles.cardWrapper}>
+                <StatCard
+                  label="Active Farms"
+                  value={stats.activeFarms || 0}
+                  icon="fish"
+                  color="#27ae60"
+                  onPress={() => onStatPress?.("farms")}
+                />
+              </View>
+            </View>
 
-      <View style={styles.grid}>
-        <View style={styles.row}>
-          <View style={styles.cardWrapper}>
-            <StatCard
-              label="Total Users"
-              value={stats.totalUsers || 0}
-              icon="account-multiple"
-              color="#3498db"
-              onPress={() => onStatPress?.("users")}
-            />
-          </View>
-          <View style={styles.cardWrapper}>
-            <StatCard
-              label="Active Farms"
-              value={stats.activeFarms || 0}
-              icon="farm"
-              color="#27ae60"
-              onPress={() => onStatPress?.("farms")}
-            />
-          </View>
-        </View>
+            <View style={styles.row}>
+              <View style={styles.cardWrapper}>
+                <StatCard
+                  label="Total Ponds"
+                  value={stats.totalPonds || 0}
+                  icon="water"
+                  color="#2980b9"
+                  onPress={() => onStatPress?.("ponds")}
+                />
+              </View>
+              <View style={styles.cardWrapper}>
+                <StatCard
+                  label="Online Devices"
+                  value={stats.onlineDevices || 0}
+                  icon="wifi"
+                  color="#16a085"
+                  onPress={() => onStatPress?.("devices")}
+                />
+              </View>
+            </View>
 
-        <View style={styles.row}>
-          <View style={styles.cardWrapper}>
-            <StatCard
-              label="Total Ponds"
-              value={stats.totalPonds || 0}
-              icon="water"
-              color="#2980b9"
-              onPress={() => onStatPress?.("ponds")}
-            />
+            <View style={styles.row}>
+              <View style={styles.cardWrapper}>
+                <StatCard
+                  label="Critical Alerts"
+                  value={stats.criticalAlerts || 0}
+                  icon="alert-circle"
+                  color={stats.criticalAlerts && stats.criticalAlerts > 0 ? "#e74c3c" : "#95a5a6"}
+                  onPress={() => onStatPress?.("alerts")}
+                />
+              </View>
+              <View style={styles.cardWrapper}>
+                <StatCard
+                  label="Active Subscriptions"
+                  value={stats.totalSubscriptions || 0}
+                  icon="credit-card"
+                  color="#f39c12"
+                  onPress={() => onStatPress?.("subscriptions")}
+                />
+              </View>
+            </View>
           </View>
-          <View style={styles.cardWrapper}>
-            <StatCard
-              label="Online Devices"
-              value={stats.onlineDevices || 0}
-              icon="wifi"
-              color="#16a085"
-              onPress={() => onStatPress?.("devices")}
-            />
-          </View>
-        </View>
 
-        <View style={styles.row}>
-          <View style={styles.cardWrapper}>
-            <StatCard
-              label="Critical Alerts"
-              value={stats.criticalAlerts || 0}
-              icon="alert-circle"
-              color={stats.criticalAlerts && stats.criticalAlerts > 0 ? "#e74c3c" : "#95a5a6"}
-              onPress={() => onStatPress?.("alerts")}
-            />
-          </View>
-          <View style={styles.cardWrapper}>
-            <StatCard
-              label="Active Subscriptions"
-              value={stats.totalSubscriptions || 0}
-              icon="credit-card"
-              color="#f39c12"
-              onPress={() => onStatPress?.("subscriptions")}
-            />
-          </View>
-        </View>
-      </View>
+        )
+      }
     </ScrollView>
   );
 };

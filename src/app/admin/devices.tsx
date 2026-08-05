@@ -1,3 +1,4 @@
+import { AdminGate } from "@/src/components/adminComponents/AdminGate";
 import { useAuth } from "@/src/context/AuthContext";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
@@ -5,6 +6,7 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
+  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -13,6 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 
 interface Device {
   id: string;
@@ -49,6 +52,10 @@ export default function AdminDevicesScreen() {
   const [newDeviceName, setNewDeviceName] = useState("");
   const [newDeviceSerial, setNewDeviceSerial] = useState("");
   const [newDevicePrice, setNewDevicePrice] = useState("");
+  const [newDeviceFirmwareVersion, setNewDeviceFirmwareVersion] = useState("");
+  const [newDeviceHardwareVersion, setNewDeviceHardwareVersion] = useState("");
+  const [newDeviceMacAddress, setNewDeviceMacAddress] = useState("");
+  const [uploading, setUploading] = useState(false);
   const { authenticatedFetch, user } = useAuth();
 
   const fetchDevices = async () => {
@@ -85,6 +92,7 @@ export default function AdminDevicesScreen() {
   };
 
   const handleCreateDevice = async () => {
+    setUploading(true)
     if (!newDeviceName.trim() || !newDeviceSerial.trim()) {
       Alert.alert("Missing details", "Device name and serial number are required.");
       return;
@@ -99,6 +107,9 @@ export default function AdminDevicesScreen() {
           serialNumber: newDeviceSerial,
           listedPrice: newDevicePrice ? Number(newDevicePrice) : undefined,
           isListed: Boolean(newDevicePrice),
+          firmwareVersion: newDeviceFirmwareVersion,
+          hardwareVersion: newDeviceHardwareVersion,
+          macAddress: newDeviceMacAddress
         }),
       });
 
@@ -116,6 +127,8 @@ export default function AdminDevicesScreen() {
     } catch (error) {
       Alert.alert("Upload failed", error instanceof Error ? error.message : "Unable to upload device.");
       console.error("Create device error:", error);
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -151,7 +164,7 @@ export default function AdminDevicesScreen() {
   };
 
   return (
-    <View>
+    <AdminGate>
       <View style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.title}>Device Management</Text>
@@ -246,7 +259,7 @@ export default function AdminDevicesScreen() {
                           { backgroundColor: getStatusColor(device.status) },
                         ]}
                       />
-                      <Text style={styles.statusText}>{!device.isListed ? device.status : device.listedPrice}</Text>
+                      <Text style={styles.statusText}>{!device.isListed ? device.status : "₦" + device.listedPrice?.toLocaleString()}</Text>
                     </View>
                   </View>
 
@@ -304,44 +317,82 @@ export default function AdminDevicesScreen() {
         </ScrollView>
       </View>
 
-      <Modal animationType="slide" transparent visible={createModalVisible} onRequestClose={() => setCreateModalVisible(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Upload Device</Text>
-            <TextInput
-              style={styles.modalInput}
-              placeholder="Device name"
-              value={newDeviceName}
-              onChangeText={setNewDeviceName}
-              placeholderTextColor="#8e9aac"
-            />
-            <TextInput
-              style={styles.modalInput}
-              placeholder="Serial number"
-              value={newDeviceSerial}
-              onChangeText={setNewDeviceSerial}
-              placeholderTextColor="#8e9aac"
-            />
-            <TextInput
-              style={styles.modalInput}
-              placeholder="Price (optional)"
-              value={newDevicePrice}
-              onChangeText={setNewDevicePrice}
-              placeholderTextColor="#8e9aac"
-              keyboardType="numeric"
-            />
-            <View style={styles.modalActions}>
-              <TouchableOpacity style={styles.secondaryButton} onPress={() => setCreateModalVisible(false)}>
-                <Text style={styles.secondaryButtonText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.primaryButton} onPress={handleCreateDevice}>
-                <Text style={styles.primaryButtonText}>Upload</Text>
-              </TouchableOpacity>
+      <Modal
+        animationType="slide"
+        transparent visible={createModalVisible}
+        onRequestClose={() => setCreateModalVisible(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS == "ios" ? "padding" : "height"}
+          style={styles.modalBackdrop}
+        >
+
+          <View style={styles.modalBackdrop}>
+            <View style={styles.modalCard}>
+              <ScrollView style={{ paddingBottom: 25 }}>
+                <Text style={styles.modalTitle}>Upload Device</Text>
+
+                <TextInput
+                  style={styles.modalInput}
+                  placeholder="Device name"
+                  value={newDeviceName}
+                  onChangeText={setNewDeviceName}
+                  placeholderTextColor="#8e9aac"
+                />
+                <TextInput
+                  style={styles.modalInput}
+                  placeholder="Serial number"
+                  value={newDeviceSerial}
+                  onChangeText={setNewDeviceSerial}
+                  placeholderTextColor="#8e9aac"
+                />
+                <TextInput
+                  style={styles.modalInput}
+                  placeholder="Price (optional)"
+                  value={newDevicePrice}
+                  onChangeText={setNewDevicePrice}
+                  placeholderTextColor="#8e9aac"
+                  keyboardType="numeric"
+                />
+                <TextInput
+                  style={styles.modalInput}
+                  placeholder="Firmware Version (optional)"
+                  value={newDeviceFirmwareVersion}
+                  onChangeText={setNewDeviceFirmwareVersion}
+                  placeholderTextColor="#8e9aac"
+                />
+                <TextInput
+                  style={styles.modalInput}
+                  placeholder="Hardware Version (optional)"
+                  value={newDeviceHardwareVersion}
+                  onChangeText={setNewDeviceHardwareVersion}
+                  placeholderTextColor="#8e9aac"
+                />
+                <TextInput
+                  style={styles.modalInput}
+                  placeholder="MacAddress (optional)"
+                  value={newDeviceMacAddress}
+                  onChangeText={setNewDeviceMacAddress}
+                  placeholderTextColor="#8e9aac"
+                />
+                <View style={styles.modalActions}>
+                  <TouchableOpacity style={styles.secondaryButton} onPress={() => setCreateModalVisible(false)}>
+                    <Text style={styles.secondaryButtonText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.primaryButton}
+                    disabled={uploading} onPress={handleCreateDevice}
+                  >
+                    <Text style={styles.primaryButtonText}>{
+                      uploading ? <ActivityIndicator color={"white"} /> : "Upload"
+                    }</Text>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
-    </View >
+    </AdminGate >
   );
 }
 
