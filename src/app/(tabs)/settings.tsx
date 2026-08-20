@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -9,19 +10,18 @@ import {
   Text,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
 
 import { useAuth } from "@/src/context/AuthContext";
 import { theme } from "@/src/theme/theme";
 
-import SettingRow from "@/src/components/settings/SettingRow";
-import ProfileCard from "@/src/components/settings/ProfileCard";
-import FarmModal, {
-  FarmFormData,
-} from "@/src/components/settings/FarmModal";
 import DeviceModal, {
   Device,
 } from "@/src/components/settings/DeviceModal";
+import FarmModal, {
+  FarmFormData,
+} from "@/src/components/settings/FarmModal";
+import ProfileCard from "@/src/components/settings/ProfileCard";
+import SettingRow from "@/src/components/settings/SettingRow";
 
 type Farm = FarmFormData & {
   id: string;
@@ -92,7 +92,7 @@ export default function SettingsScreen() {
       ) {
         throw new Error(
           farmResult.message ??
-            "Unable to load farms."
+          "Unable to load farms."
         );
       }
 
@@ -102,7 +102,7 @@ export default function SettingsScreen() {
       ) {
         throw new Error(
           deviceResult.message ??
-            "Unable to load devices."
+          "Unable to load devices."
         );
       }
 
@@ -152,9 +152,9 @@ export default function SettingsScreen() {
     setFarm((current) =>
       current
         ? {
-            ...current,
-            ...farmData,
-          }
+          ...current,
+          ...farmData,
+        }
         : current
     );
   };
@@ -246,13 +246,13 @@ export default function SettingsScreen() {
           user={
             user
               ? {
-                  firstName:
-                    user.firstName,
-                  lastName:
-                    user.lastName,
-                  email: user.email,
-                  role: user.role
-                }
+                firstName:
+                  user.firstName,
+                lastName:
+                  user.lastName,
+                email: user.email,
+                role: user.role
+              }
               : null
           }
           farmName={
@@ -260,8 +260,7 @@ export default function SettingsScreen() {
             "No farm created"
           }
           loading={loading}
-          onEditFarm={() =>
-            setFarmModalVisible(true)
+          onEditFarm={() => router.push("/farm/farm-setup")
           }
           onManageDevices={() =>
             setDeviceModalVisible(true)
@@ -284,9 +283,9 @@ export default function SettingsScreen() {
             onPress={
               canManageFarm
                 ? () =>
-                    setFarmModalVisible(
-                      true
-                    )
+                  setFarmModalVisible(
+                    true
+                  )
                 : undefined
             }
           />
@@ -298,9 +297,9 @@ export default function SettingsScreen() {
             onPress={
               canManageFarm
                 ? () =>
-                    setDeviceModalVisible(
-                      true
-                    )
+                  setDeviceModalVisible(
+                    true
+                  )
                 : undefined
             }
           />

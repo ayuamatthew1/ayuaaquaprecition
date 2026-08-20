@@ -53,7 +53,7 @@ export default function TabsLayout() {
                         size={size} color={color} />
                 }}
             />
-            <Tabs.Screen
+            {/* <Tabs.Screen
                 name="analytics"
                 options={{
                     title: 'Analytics',
@@ -61,7 +61,7 @@ export default function TabsLayout() {
                         name="bar-chart-outline"
                         size={size} color={color} />
                 }}
-            />
+            /> */}
 
             {isAdmin && (
                 <Tabs.Screen

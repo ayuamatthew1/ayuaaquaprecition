@@ -65,11 +65,11 @@ export default function PondCard({
     await simulateReading(
       {
         deviceId,
-        temperature: parseFloat((Math.random() * (40 - 18) + 18).toFixed(2)),
+        temperature: parseFloat((Math.random() * (33 - 18) + 18).toFixed(2)),
         ph: parseFloat((Math.random() * (10 - 4) + 4).toFixed(2)),
         dissolvedOxygen: parseFloat((Math.random() * (40 - 5) + 3).toFixed(2)),
-        turbidity: parseFloat((Math.random() * (30 - 5) + 5).toFixed(2)),
-        ammonia: parseFloat((Math.random() * (0.1 - 0.05) + 0.01).toFixed(2)),
+        turbidity: parseFloat((Math.random() * (27 - 5) + 5).toFixed(2)),
+        ammonia: parseFloat((Math.random() * (0.03 - 0.01) + 0.01).toFixed(2)),
       }
     )
   }

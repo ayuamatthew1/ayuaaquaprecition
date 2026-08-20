@@ -1,5 +1,6 @@
 import { DashboardOverview } from "@/src/components/adminComponents/AdminDashboardOverview";
 import { useAdminAccess } from "@/src/components/adminComponents/AdminGate";
+import Separator from "@/src/components/Saparator";
 import { useAuth } from "@/src/context/AuthContext";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -116,12 +117,7 @@ export default function AdminDashboardScreen() {
 
         <View style={styles.quickAccessSection}>
           <Text style={styles.sectionTitle}>Quick Access</Text>
-          <View style={{ flex: 1, flexDirection: "row", gap: 5, justifyContent: "flex-start" }}>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((_item, i) => (
-
-              <View key={i} style={{ width: 5, height: 5, backgroundColor: "red", marginBottom: 20, }} />
-            ))}
-          </View>
+          <Separator />
           <View style={styles.quickAccessGrid}>
             <QuickAccessButton
               icon="account-multiple"

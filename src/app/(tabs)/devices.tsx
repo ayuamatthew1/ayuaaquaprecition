@@ -1,8 +1,9 @@
+import Separator from "@/src/components/Saparator";
+import { Images } from "@/src/constants/images";
 import { useAuth } from "@/src/context/AuthContext";
 import { theme } from "@/src/theme/theme";
-import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 type DeviceListing = {
   id: string;
@@ -14,19 +15,6 @@ type DeviceListing = {
   notes?: string | null;
 };
 
-type UserDevice = {
-  id: string;
-  name: string;
-  serialNumber: string;
-  firmwareVersion?: string | null;
-  status: string;
-  pond?: {
-    id: string;
-    name: string;
-    farm: { name: string };
-  } | null;
-};
-
 type ApiResponse<T> = {
   success: boolean;
   message?: string;
@@ -36,7 +24,6 @@ type ApiResponse<T> = {
 export default function DevicesScreen() {
   const { authenticatedFetch } = useAuth();
   const [listings, setListings] = useState<DeviceListing[]>([]);
-  const [ownedDevices, setOwnedDevices] = useState<UserDevice[]>([]);
   const [loading, setLoading] = useState(true);
   const [purchaseLoading, setPurchaseLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,24 +37,16 @@ export default function DevicesScreen() {
       setLoading(true);
       setError(null);
 
-      const [listingsResponse, ownedResponse] = await Promise.all([
-        authenticatedFetch("/api/devices/listings"),
-        authenticatedFetch("/api/users/me/devices"),
-      ]);
+      const listingsResponse = await authenticatedFetch("/api/devices/listings");
+      console.log("Listing Response", listingsResponse)
 
-      const listingsResult: ApiResponse<{ devices: DeviceListing[] }> = await listingsResponse.json();
-      const ownedResult: ApiResponse<{ devices: UserDevice[] }> = await ownedResponse.json();
+      const listingsResult: ApiResponse<DeviceListing[]> = await listingsResponse.json();
 
       if (!listingsResponse.ok || !listingsResult.success) {
         throw new Error(listingsResult.message ?? "Unable to load available devices.");
       }
-
-      if (!ownedResponse.ok || !ownedResult.success) {
-        throw new Error(ownedResult.message ?? "Unable to load your devices.");
-      }
-
-      setListings(listingsResult.data?.devices ?? []);
-      setOwnedDevices(ownedResult.data?.devices ?? []);
+      console.log("Devices: ", listingsResult.data)
+      setListings(listingsResult.data ?? []);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Unable to load devices.");
     } finally {
@@ -108,52 +87,52 @@ export default function DevicesScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.pageTitle}>Available Devices</Text>
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+      <Text style={styles.pageTitle}>Buy a device to start monitoring </Text>
 
       <FlatList
         data={listings}
         keyExtractor={(item) => item.id}
+        ListHeaderComponent={
+          <View>
+            <View style={styles.imageContainer}>
+              <Separator />
+              <Image source={Images.device} style={styles.image} />
+            </View>
+            <Text style={styles.pageTitle}>Available Devices</Text>
+            {error ? <Text style={styles.errorText}>{error}</Text> : null}
+          </View>
+
+        }
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.deviceName}>{item.name}</Text>
               <Text style={styles.deviceMeta}>S/N: {item.serialNumber}</Text>
-              <Text style={styles.deviceMeta}>Price: ₦{item.listedPrice?.toFixed(2) ?? "N/A"}</Text>
-              <Text style={styles.deviceMeta}>{item.notes ?? "No additional notes."}</Text>
+              {
+                item.firmwareVersion && (
+                  <Text style={styles.deviceMeta}>Firmware Version: {item.firmwareVersion}</Text>
+                )
+              }
+              <Text style={styles.devicePrice}>₦{item.listedPrice?.toLocaleString() ?? "N/A"}</Text>
+              {
+                item.notes && (
+                  <Text style={styles.deviceMeta}>{item.notes}</Text>
+                )
+              }
             </View>
+
+
             <TouchableOpacity
               style={styles.buyButton}
               disabled={purchaseLoading}
               onPress={() => void handlePurchase(item.id)}
             >
-              <Text style={styles.buyButtonText}>Buy</Text>
+              <Text style={styles.buyButtonText}>Buy Now</Text>
             </TouchableOpacity>
           </View>
         )}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListEmptyComponent={() => <Text style={styles.emptyText}>No devices are available for purchase at the moment.</Text>}
-      />
-
-      <Text style={styles.pageTitle}>My Devices</Text>
-      <FlatList
-        data={ownedDevices}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={styles.deviceName}>{item.name}</Text>
-              <Text style={styles.deviceMeta}>S/N: {item.serialNumber}</Text>
-              <Text style={styles.deviceMeta}>Status: {item.status}</Text>
-              <Text style={styles.deviceMeta}>
-                Connected to: {item.pond ? `${item.pond.farm.name} / ${item.pond.name}` : "Not assigned to a pond"}
-              </Text>
-            </View>
-            <Ionicons name="checkmark-circle-outline" size={24} color={theme.colors.primary} />
-          </View>
-        )}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
-        ListEmptyComponent={() => <Text style={styles.emptyText}>You do not own any devices yet.</Text>}
       />
     </View>
   );
@@ -163,7 +142,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: theme.colors.background,
-    padding: 16,
+    padding: 16
   },
   centered: {
     flex: 1,
@@ -172,11 +151,13 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   pageTitle: {
-    fontSize: 22,
+    fontSize: 30,
     color: theme.colors.surface,
-    fontWeight: "700",
-    marginVertical: 16,
+    fontWeight: "900",
+    borderBottomColor: theme.colors.surface,
+    marginVertical: 16
   },
+
   card: {
     backgroundColor: theme.colors.primary,
     borderRadius: 16,
@@ -189,6 +170,18 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: 12,
   },
+  imageContainer: {
+    width: "100%",
+    backgroundColor: theme.colors.accent2,
+    borderRadius: 15,
+    padding: 16
+  },
+  image: {
+    width: "100%",
+    height: 200, margin: "auto",
+    marginBottom: 16,
+    borderRadius: 8
+  },
   deviceName: {
     color: theme.colors.surface,
     fontSize: 16,
@@ -200,8 +193,14 @@ const styles = StyleSheet.create({
     opacity: 0.85,
     marginBottom: 2,
   },
+  devicePrice: {
+    fontSize: 20,
+    color: 'red',
+    // borderWidth: 2,
+    // borderColor: theme.colors.accent,
+  },
   buyButton: {
-    backgroundColor: theme.colors.secondary,
+    backgroundColor: theme.colors.accent,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 12,

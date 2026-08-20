@@ -15,7 +15,6 @@ type DashboardReading = {
   deviceId: string;
   pondId: string;
   pondName: string;
-
   temperature: number;
   ph: number;
   dissolvedOxygen: number;
@@ -42,7 +41,7 @@ export default function DashboardScreen() {
       setError(null);
       const response = await authenticatedFetch("/api/dashboard");
       const result = await response.json();
-      console.log("Dashboard API response:", result);
+
       if (!response.ok || !result.success) {
         throw new Error(result.message ?? "Unable to load dashboard data.");
       }
@@ -50,7 +49,7 @@ export default function DashboardScreen() {
       const latestReading = data.flatMap((pond: any) => {
         const reading = pond.device?.sensorReadings[0];
         return reading
-          ? [{ ...reading, deviceId: pond.device!.id, pondId: pond.id, pondName: pond.name }]
+          ? [{ ...reading, deviceId: pond.device.id, pondId: pond.id, pondName: pond.name }]
           : [];
       })
       // .sort((a: any, b: any) => b.recordedAt.getTime() - a.recordedAt.getTime())[0];
@@ -72,6 +71,7 @@ export default function DashboardScreen() {
   if (loading) {
     return <View style={styles.centered}>
       <ActivityIndicator color={theme.colors.surface} />
+      <Text>Loading...</Text>
     </View>;
   }
 
@@ -84,16 +84,19 @@ export default function DashboardScreen() {
         </Text>
 
         {!error && (
-          <TouchableOpacity style={styles.createButton} onPress={() => router.push("/ponds/create")}>
+          <TouchableOpacity style={styles.createButton} onPress={() => {
+            !reading?.pondName ? router.push("/ponds/create") :
+              router.push("/devices");
+          }}>
             <Ionicons name="add" size={20} color={theme.colors.surface} />
-            <Text style={styles.createButtonText}>Setup pond</Text>
+            <Text style={styles.createButtonText}>{!reading?.pondName ? "Setup pond" : "Buy Device"}</Text>
           </TouchableOpacity>
         )}
       </View>
     );
   }
 
-  const data = { ...reading, timestamp: new Date(reading.recordedAt) };
+  const data = { ...reading, timestamp: new Date(reading?.recordedAt) };
   const waterQuality = calculateWaterQuality(data);
   const predictions = predictWaterQuality(data);
   const riskLevel = predictions.some((prediction) => prediction.severity === "HIGH")
@@ -147,7 +150,7 @@ export default function DashboardScreen() {
   ] as const;
 
   return (
-    <ScrollView style={styles.container}>
+    <View style={{ flex: 1, backgroundColor: "#023555", padding: 16 }}>
       <View style={styles.heading}>
         <View>
           <Text style={styles.title}>Ayua Aquaprecition</Text>
@@ -158,8 +161,9 @@ export default function DashboardScreen() {
         </TouchableOpacity>
       </View>
       <Text style={styles.timestamp}>{data.timestamp.toDateString()}</Text>
+      <ScrollView style={styles.container}>
 
-      {/* <View style={styles.typeGrid}>
+        {/* <View style={styles.typeGrid}>
         {latestReading.map((pondType) => (
           <TouchableOpacity
             key={pondType}
@@ -173,44 +177,45 @@ export default function DashboardScreen() {
         ))}
       </View> */}
 
-      <WaterQualitySummary
-        score={waterQuality.score}
-        status={waterQuality.status}
-        color={waterQuality.color}
-        updatedAt={data.timestamp}
-      />
-
-      <View style={styles.primaryCard}>
-        <SensorCard
-          title={sensors[0].title}
-          value={sensors[0].value}
-          unit={sensors[0].unit}
-          idealRange={sensors[0].idealRange}
-          status={sensors[0].status}
-          icon={<Ionicons name={sensors[0].icon} size={24} color={theme.colors.surface} />}
+        <WaterQualitySummary
+          score={waterQuality.score}
+          status={waterQuality.status}
+          color={waterQuality.color}
+          updatedAt={data.timestamp}
         />
-      </View>
 
-      <View style={styles.grid}>
-        {sensors.slice(1).map((sensor) => (
-          <View key={sensor.title} style={styles.gridItem}>
-            <SensorCard
-              title={sensor.title}
-              value={sensor.value}
-              unit={sensor.unit}
-              idealRange={sensor.idealRange}
-              status={sensor.status}
-              icon={<Ionicons name={sensor.icon} size={24} color={theme.colors.surface} />}
-            />
-          </View>
-        ))}
-        <AIRiskAnalysisCard
-          riskLevel={riskLevel}
-          alertCount={predictions.length}
-          recommendation={recommendation}
-        />
-      </View>
-    </ScrollView>
+        <View style={styles.primaryCard}>
+          <SensorCard
+            title={sensors[0].title}
+            value={sensors[0].value}
+            unit={sensors[0].unit}
+            idealRange={sensors[0].idealRange}
+            status={sensors[0].status}
+            icon={<Ionicons name={sensors[0].icon} size={24} color={theme.colors.surface} />}
+          />
+        </View>
+
+        <View style={styles.grid}>
+          {sensors.slice(1).map((sensor) => (
+            <View key={sensor.title} style={styles.gridItem}>
+              <SensorCard
+                title={sensor.title}
+                value={sensor.value}
+                unit={sensor.unit}
+                idealRange={sensor.idealRange}
+                status={sensor.status}
+                icon={<Ionicons name={sensor.icon} size={24} color={theme.colors.surface} />}
+              />
+            </View>
+          ))}
+          <AIRiskAnalysisCard
+            riskLevel={riskLevel}
+            alertCount={predictions.length}
+            recommendation={recommendation}
+          />
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -218,7 +223,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: theme.colors.background,
-    padding: theme.spacing.md,
+    // padding: theme.spacing.md,
     paddingBottom: 40,
   },
   centered: {

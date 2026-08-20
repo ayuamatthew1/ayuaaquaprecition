@@ -1,4 +1,5 @@
 import PondCard from "@/src/components/pondComponents/PondCard";
+import { Images } from "@/src/constants/images";
 import { useAuth } from "@/src/context/AuthContext";
 import { theme } from "@/src/theme/theme";
 import { FishItem } from "@/src/types/fishItem";
@@ -9,11 +10,12 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 
 
@@ -238,9 +240,13 @@ export default function PondsScreen() {
   return (
     <>
       <ScrollView style={styles.container}>
-        <Text style={styles.title}>Ponds</Text>
-        <Text style={styles.subtitle}>Manage all hatchery ponds</Text>
-
+        <View style={styles.headerContainer}>
+          <Text style={styles.title}>Ponds Management.</Text>
+          <Text style={styles.subtitle}>Manage all hatchery ponds</Text>
+        </View>
+        <View style={styles.imageContainer}>
+          <Image source={Images.pond} style={styles.img} />
+        </View>
         {loading ? (
           <View style={styles.loadingState}>
             <ActivityIndicator
@@ -294,6 +300,26 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.background,
     padding: 16,
+  },
+  imageContainer: {
+    width: "100%",
+    backgroundColor: theme.colors.surface,
+    borderRadius: 20,
+    padding: 16,
+    marginBottom: 16,
+  },
+  img: {
+    width: "100%",
+    height: 200, margin: "auto",
+    borderRadius: 8
+  },
+  headerContainer: {
+    backgroundColor: theme.colors.primary,
+    padding: 16,
+    margin: -14,
+    marginBottom: 30,
+    borderStartEndRadius: 30,
+    borderEndEndRadius: 30
   },
   title: {
     fontSize: 30,
