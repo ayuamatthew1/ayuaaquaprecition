@@ -19,6 +19,7 @@ interface Props {
   onPress: () => void;
   simulateReading: (sensors:
     {
+      pondId: string,
       deviceId: string,
       temperature: number,
       ph: number,
@@ -64,6 +65,7 @@ export default function PondCard({
     }
     await simulateReading(
       {
+        pondId,
         deviceId,
         temperature: parseFloat((Math.random() * (33 - 18) + 18).toFixed(2)),
         ph: parseFloat((Math.random() * (10 - 4) + 4).toFixed(2)),

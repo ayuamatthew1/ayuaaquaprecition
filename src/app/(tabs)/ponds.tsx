@@ -194,6 +194,7 @@ export default function PondsScreen() {
 
   const simulateReading = async (sensor:
     {
+      pondId: string,
       deviceId: string,
       temperature: number,
       ph: number,
@@ -203,6 +204,7 @@ export default function PondsScreen() {
     }
   ) => {
     const data = {
+      pondId: sensor.pondId,
       deviceId: sensor.deviceId,
       temperature: sensor.temperature,
       ph: sensor.ph,

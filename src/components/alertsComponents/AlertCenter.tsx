@@ -1,12 +1,12 @@
-import React from "react";
-import { StyleSheet, Text, View } from "react-native";
-import AlertItem from "./AlertItem";
 import { theme } from "@/src/theme/theme";
+import React from "react";
+import { StyleSheet, View } from "react-native";
+import AlertItem from "./AlertItem";
 
 interface Alert {
   alert: string;
   recommendation: string;
-  severity: "LOW" | "MEDIUM" | "HIGH";
+  severity: "INFO" | "WARNING" | "HIGH" | "CRITICAL";
 }
 
 interface Props {
@@ -18,10 +18,6 @@ export default function AlertCenter({
 }: Props) {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>
-        AI Alerts & Recommendations
-      </Text>
-
       {alerts.map((item, index) => (
         <AlertItem
           key={index}
@@ -38,12 +34,5 @@ const styles = StyleSheet.create({
   container: {
     marginTop: 20,
     marginBottom: 40,
-  },
-
-  title: {
-    color: theme.colors.surface,
-    fontSize: 20,
-    fontWeight: "700",
-    marginBottom: 16,
   },
 });

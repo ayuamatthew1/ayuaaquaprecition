@@ -1,7 +1,10 @@
 import { predictWaterQuality } from "@/src/ai/waterQualityPredictor";
+import Separator from "@/src/components/Saparator";
+import SensorCard from "@/src/components/SensorCard";
 import WaterQualityChart from "@/src/components/WaterQualityChart";
 import { useAuth } from "@/src/context/AuthContext";
 import { theme } from "@/src/theme/theme";
+import { AlertType } from "@/src/types/alert";
 import { calculateWaterQuality } from "@/src/utils/calculateWaterQuality";
 import { Ionicons } from "@expo/vector-icons";
 import { Link, useLocalSearchParams } from "expo-router";
@@ -70,7 +73,6 @@ export default function PondDetailsScreen() {
       </View>
     );
   }
-  // ...
 
   console.log("PondData: ", pondData);
   if (!pondData) {
@@ -81,9 +83,13 @@ export default function PondDetailsScreen() {
     );
   }
 
-  const device = pondData?.device ?? null;
+  const device = pondData?.device;
   const pondReadings = device ? device.sensorReadings : []
   const sensor = pondReadings[0] ?? [];
+  const pondSchedules = pondData.schedules ?? [];
+  const pondAlerts = pondData.alerts ?? [];
+  const hasReadings = pondReadings && pondReadings.length > 0 ? true : false;
+
 
   const metricValues = pondReadings.map((reading: any) => Number(reading?.[selectedMetric]))
     .filter((value: number) => !isNaN(value) && value !== null && value !== undefined);
@@ -118,10 +124,6 @@ export default function PondDetailsScreen() {
         ? "#FFC107"
         : "#F44336";
 
-  const pondSchedules = pondData.schedules ?? [];
-  const pondAlerts = pondData.alerts ?? [];
-
-  const hasReadings = pondReadings && pondReadings.length > 0 ? true : false;
 
 
   let trend = "No Data";
@@ -180,11 +182,60 @@ export default function PondDetailsScreen() {
       unit: " mg/L",
     },
   };
+  const sensors = [
+    {
+      title: "Dissolved Oxygen",
+      value: sensor.dissolvedOxygen,
+      unit: "mg/L",
+      idealRange: "> 5 mg/L",
+      status: sensor.dissolvedOxygen >= 5 ? "good" : "danger",
+      icon: "water",
+    },
+    {
+      title: "Temperature",
+      value: sensor.temperature,
+      unit: "°C",
+      idealRange: "24-30 °C",
+      status: sensor.temperature >= 24 && sensor.temperature <= 30 ? "good" : "warning",
+      icon: "thermometer",
+    },
+    {
+      title: "Ammonia",
+      value: sensor.ammonia ?? "—",
+      unit: sensor.ammonia === null ? "" : "mg/L",
+      idealRange: "< 0.02 mg/L",
+      status: sensor.ammonia === null ? "warning" : sensor.ammonia <= 0.02 ? "good" : sensor.ammonia <= 0.05 ? "warning" : "danger",
+      icon: "bar-chart",
+    },
+    {
+      title: "Turbidity",
+      value: sensor.turbidity,
+      unit: "NTU",
+      idealRange: "< 25 NTU",
+      status: sensor.turbidity < 25 ? "good" : sensor.turbidity < 50 ? "warning" : "danger",
+      icon: "color-filter",
+    },
+    {
+      title: "pH Level",
+      value: sensor.ph,
+      unit: "",
+      idealRange: "6.5–8.5",
+      status: sensor.ph >= 6.5 && sensor.ph <= 8.5 ? "good" : "warning",
+      icon: "flask",
+    },
+  ] as const;
+  const buttonMatrics = [
+    { id: "temperature", label: "Temp" },
+    { id: "dissolvedOxygen", label: "DO" },
+    { id: "ph", label: "pH" },
+    { id: "turbidity", label: "Turbidity" },
+    { id: "ammonia", label: "Ammonia" }
+  ] as const;
 
   return (
-    <View style={styles.container}>
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       {/* Header */}
-      <View>
+      <View style={styles.header}>
         <Text style={styles.title}>
           {pondData.name}
         </Text>
@@ -383,113 +434,34 @@ export default function PondDetailsScreen() {
           </View>
         ) : (
           <>
-            <View style={styles.metricCard}>
-              <Ionicons
-                name="thermometer"
-                size={24}
-                color={theme.colors.surface}
+            <View style={styles.primaryCard}>
+              <SensorCard
+                title={sensors[0].title}
+                value={sensors[0].value}
+                unit={sensors[0].unit}
+                idealRange={sensors[0].idealRange}
+                status={sensors[0].status}
+                icon={<Ionicons name={sensors[0].icon} size={24} color={theme.colors.surface} />}
               />
-
-              <Text style={styles.metricTitle}>
-                Temperature
-              </Text>
-
-              <Text style={styles.metricValue}>
-                {sensor.temperature} °C
-              </Text>
             </View>
 
-            <View style={styles.metricRow}>
-              <View
-                style={[
-                  styles.metricCard,
-                  { flex: 1 },
-                ]}
-              >
-                <Ionicons
-                  name="water"
-                  size={24}
-                  color={theme.colors.surface}
-                />
-
-                <Text style={styles.metricTitle}>
-                  Dissolved Oxygen
-                </Text>
-
-                <Text style={styles.metricValue}>
-                  {sensor.dissolvedOxygen} mg/L
-                </Text>
-              </View>
-
-              <View
-                style={[
-                  styles.metricCard,
-                  { flex: 1 },
-                ]}
-              >
-                <Ionicons
-                  name="flask"
-                  size={24}
-                  color={theme.colors.surface}
-                />
-
-                <Text style={styles.metricTitle}>
-                  pH Level
-                </Text>
-
-                <Text style={styles.metricValue}>
-                  {sensor.ph}
-                </Text>
-              </View>
+            <View style={styles.grid}>
+              {sensors.slice(1).map((sensor) => (
+                <View key={sensor.title} style={styles.gridItem}>
+                  <SensorCard
+                    title={sensor.title}
+                    value={sensor.value}
+                    unit={sensor.unit}
+                    idealRange={sensor.idealRange}
+                    status={sensor.status}
+                    icon={<Ionicons name={sensor.icon} size={24} color={theme.colors.surface} />}
+                  />
+                </View>
+              ))}
             </View>
-
-            <View style={styles.metricRow}>
-              <View
-                style={[
-                  styles.metricCard,
-                  { flex: 1 },
-                ]}
-              >
-                <Ionicons
-                  name="color-filter"
-                  size={24}
-                  color={theme.colors.surface}
-                />
-
-                <Text style={styles.metricTitle}>
-                  Turbidity
-                </Text>
-
-                <Text style={styles.metricValue}>
-                  {sensor.turbidity} NTU
-                </Text>
-              </View>
-
-              <View
-                style={[
-                  styles.metricCard,
-                  { flex: 1 },
-                ]}
-              >
-                <Ionicons
-                  name="bar-chart"
-                  size={24}
-                  color={theme.colors.surface}
-                />
-
-                <Text style={styles.metricTitle}>
-                  Ammonia
-                </Text>
-
-                <Text style={styles.metricValue}>
-                  {sensor.ammonia} mg/L
-                </Text>
-              </View>
-            </View>
-
-            <View style={{ height: 40 }} />
           </>
-        )}
+        )
+        }
 
         <Text style={styles.sectionHeading}>
           Today's Feeding Schedule
@@ -618,122 +590,27 @@ export default function PondDetailsScreen() {
           Water Quality Trends
         </Text>
         <View style={styles.metricSelector}>
-          <TouchableOpacity
-            style={[
-              styles.metricChip,
-              selectedMetric === "temperature" &&
-              styles.activeMetricChip,
-            ]}
-            onPress={() =>
-              setSelectedMetric("temperature")
-            }
-          >
-            <Text
-              style={[
-                styles.metricChipText,
-                selectedMetric === "temperature" &&
-                styles.activeMetricChipText,
-              ]}
-            >
-              Temp
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.metricChip,
-              selectedMetric ===
-              "dissolvedOxygen" &&
-              styles.activeMetricChip,
-            ]}
-            onPress={() =>
-              setSelectedMetric(
-                "dissolvedOxygen"
-              )
-            }
-          >
-            <Text
-              style={[
-                styles.metricChipText,
-                selectedMetric ===
-                "dissolvedOxygen" &&
-                styles.activeMetricChipText,
-              ]}
-            >
-              DO
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.metricChip,
-              selectedMetric === "ph" &&
-              styles.activeMetricChip,
-            ]}
-            onPress={() =>
-              setSelectedMetric("ph")
-            }
-          >
-            <Text
-              style={[
-                styles.metricChipText,
-                selectedMetric === "ph" &&
-                styles.activeMetricChipText,
-              ]}
-            >
-              pH
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.metricChip,
-              selectedMetric ===
-              "turbidity" &&
-              styles.activeMetricChip,
-            ]}
-            onPress={() =>
-              setSelectedMetric(
-                "turbidity"
-              )
-            }
-          >
-            <Text
-              style={[
-                styles.metricChipText,
-                selectedMetric ===
-                "turbidity" &&
-                styles.activeMetricChipText,
-              ]}
-            >
-              Turbidity
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.metricChip,
-              selectedMetric ===
-              "ammonia" &&
-              styles.activeMetricChip,
-            ]}
-            onPress={() =>
-              setSelectedMetric(
-                "ammonia"
-              )
-            }
-          >
-            <Text
-              style={[
-                styles.metricChipText,
-                selectedMetric ===
-                "ammonia" &&
-                styles.activeMetricChipText,
-              ]}
-            >
-              Ammonia
-            </Text>
-          </TouchableOpacity>
+          {
+            buttonMatrics.map((metric) => (
+              <TouchableOpacity
+                key={metric.id}
+                style={[
+                  styles.metricChip,
+                  selectedMetric === metric.id && styles.activeMetricChip,
+                ]}
+                onPress={() => setSelectedMetric(metric.id)}
+              >
+                <Text
+                  style={[
+                    styles.metricChipText,
+                    selectedMetric === metric.id && styles.activeMetricChipText,
+                  ]}
+                >
+                  {metric.label}
+                </Text>
+              </TouchableOpacity>
+            ))
+          }
         </View>
 
         {hasReadings ? (
@@ -835,7 +712,7 @@ export default function PondDetailsScreen() {
             </Text>
           </View>
         ) : (
-          pondAlerts.map((alert: any) => (
+          pondAlerts.map((alert: AlertType) => (
             <View
               key={alert.id}
               style={styles.alertCard}
@@ -849,7 +726,7 @@ export default function PondDetailsScreen() {
                         alert.severity === "HIGH"
                           ? "#F44336"
                           : alert.severity ===
-                            "MEDIUM"
+                            "WARNING"
                             ? "#FFC107"
                             : "#4CAF50",
                     },
@@ -859,7 +736,7 @@ export default function PondDetailsScreen() {
                 </Text>
 
                 <Text style={styles.alertDate}>
-                  {alert.createdAt.toLocaleDateString()}
+                  {new Date(alert.createdAt).toLocaleDateString()}
                 </Text>
               </View>
 
@@ -870,25 +747,27 @@ export default function PondDetailsScreen() {
               <Text
                 style={styles.alertDescription}
               >
-                {alert.description}
+                {alert.message}
               </Text>
 
               <Text
                 style={{
-                  color: alert.resolved
+                  color: alert.resolvedAt
                     ? "#4CAF50"
                     : "#F44336",
                   marginTop: 10,
                   fontWeight: "700",
                 }}
               >
-                {alert.resolved
+                {alert.resolvedAt
                   ? "Resolved"
                   : "Active"}
               </Text>
             </View>
           ))
         )}
+        <Separator />
+        <View style={{ height: 40 }} />
       </ScrollView>
     </View>
   );
@@ -900,11 +779,38 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
     padding: 16,
   },
-
+  header: {
+    backgroundColor: "#013d63",
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 10,
+    borderEndEndRadius: 30,
+    borderEndStartRadius: 30
+  },
   title: {
     fontSize: 30,
     fontWeight: "700",
     color: theme.colors.surface,
+  },
+  primaryCard: {
+    marginBottom: 15,
+    marginTop: 15,
+  },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  gridItem: {
+    width: "48%",
+    marginBottom: 10,
+  },
+
+  typeGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 22,
   },
 
   subtitle: {
@@ -939,7 +845,7 @@ const styles = StyleSheet.create({
 
   divider: {
     height: 1,
-    backgroundColor: "#444",
+    backgroundColor: "#4800f0",
     marginVertical: 20,
   },
 

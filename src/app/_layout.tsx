@@ -1,9 +1,9 @@
 import { AuthGate } from "@/src/components/AuthGate";
 import { Stack } from "expo-router";
-import { StatusBar } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AuthProvider } from "../context/AuthContext";
+import { theme } from "../theme/theme";
 
 
 export default function RootLayout() {
@@ -23,14 +23,13 @@ export default function RootLayout() {
     <AuthProvider>
       <AuthGate>
         <KeyboardProvider>
-          <StatusBar
-            backgroundColor='#003657'//{theme.colors.background || "#3b5ad4"} // Top status bar container color
-            barStyle="dark-content" // Battery/Wifi icon colors ('light-content' for dark themes)
-            translucent={false} // Prevents app contents from leaking underneath the status bar
-          />
+          <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
+            <Stack screenOptions={{
+              headerShown: false,
+              statusBarStyle: "light",
+              statusBarBackgroundColor: "#003657",
 
-          <SafeAreaView style={{ flex: 1 }}>
-            <Stack screenOptions={{ headerShown: false }}>
+            }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="(auth)" />
               <Stack.Screen name="admin" />

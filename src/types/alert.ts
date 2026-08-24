@@ -1,10 +1,9 @@
-export interface Alert {
-  id: string;
-  pondId: string;
-  deviceId: string;
-  title: string;
-  description: string;
-  severity: "LOW" | "MEDIUM" | "HIGH";
-  createdAt: Date;
-  resolved: boolean;
+export interface AlertType {
+  id: string,
+  title: string,
+  message: string,
+  severity: "INFO" | "WARNING" | "HIGH" | "CRITICAL",
+  status: "ACTIVE" | "ACKNOWLEDGED" | "RESOLVED",
+  createdAt: Date,
+  resolvedAt: Date | null,
 }

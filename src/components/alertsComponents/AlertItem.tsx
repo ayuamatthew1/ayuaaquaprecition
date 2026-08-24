@@ -3,7 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-type Severity = "LOW" | "MEDIUM" | "HIGH";
+type Severity = "INFO" | "WARNING" | "HIGH" | "CRITICAL";
 
 interface AlertItemProps {
   alert: string;
@@ -12,20 +12,25 @@ interface AlertItemProps {
 }
 
 const severityConfig = {
-  LOW: {
+  INFO: {
     color: "#4CAF50",
     icon: "checkmark-circle",
     label: "Low",
   },
-  MEDIUM: {
+  WARNING: {
     color: "#FFC107",
     icon: "warning",
-    label: "Medium",
+    label: "Warning",
   },
   HIGH: {
     color: "#F44336",
     icon: "alert-circle",
     label: "High",
+  },
+  CRITICAL: {
+    color: "#ea1d0e",
+    icon: "alert-circle",
+    label: "Critical",
   },
 } as const;
 
@@ -70,7 +75,7 @@ export default function AlertItem({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.colors.secondary,
+    backgroundColor: theme.colors.primary,
     padding: 16,
     borderRadius: 16,
     marginBottom: 12,

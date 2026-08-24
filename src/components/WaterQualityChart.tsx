@@ -6,7 +6,7 @@ import { theme } from "../theme/theme";
 const screenWidth = Dimensions.get("window").width;
 
 interface Reading {
-  timestamp: Date;
+  recordedAt: Date;
   temperature: number;
   dissolvedOxygen: number;
   ph: number;
@@ -33,7 +33,7 @@ export default function WaterQualityChart({
   unit,
 }: Props) {
   const labels = readings.map((reading) =>
-    reading.timestamp.toLocaleDateString("en-US", {
+    new Date(reading.recordedAt).toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
     })

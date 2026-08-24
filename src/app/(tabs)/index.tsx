@@ -156,9 +156,6 @@ export default function DashboardScreen() {
           <Text style={styles.title}>Ayua Aquaprecition</Text>
           <Text style={styles.subtitle}>{reading.pondName} Monitoring Dashboard</Text>
         </View>
-        <TouchableOpacity style={styles.createIconButton} onPress={() => router.push("/ponds/create")} accessibilityLabel="Create pond">
-          <Ionicons name="add" size={24} color={theme.colors.surface} />
-        </TouchableOpacity>
       </View>
       <Text style={styles.timestamp}>{data.timestamp.toDateString()}</Text>
       <ScrollView style={styles.container}>
@@ -263,14 +260,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-  },
-  createIconButton: {
-    backgroundColor: theme.colors.primary,
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    alignItems: "center",
-    justifyContent: "flex-end",
   },
   timestamp: {
     fontSize: 14,
