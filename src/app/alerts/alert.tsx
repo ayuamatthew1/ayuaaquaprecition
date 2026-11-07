@@ -3,15 +3,16 @@ import { useAuth } from "@/src/context/AuthContext";
 import { theme } from "@/src/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 
 type Severity = "INFO" | "WARNING" | "HIGH" | "CRITICAL";
-interface Alert {
+type AlertStatus = "ACTIVE" | "ACKNOWLEDGED" | "RESOLVED";
+interface AlertData {
   id: string;
   title: string;
   message: string;
   severity: Severity;
-  status: "ACTIVE" | "ACKNOWLEDGED" | "RESOLVED";
+  status: AlertStatus;
   createdAt: Date;
   resolvedAt: Date;
   pond: {
@@ -21,49 +22,91 @@ interface Alert {
 }
 export default function AlertsScreen() {
   const { authenticatedFetch } = useAuth()
-  const [alerts, setAlerts] = useState<Alert[] | null>(null);
+  const [alerts, setAlerts] = useState<AlertData[] | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const loadAlerts = async () => {
-      setLoading(true);
-      try {
-        const res = await authenticatedFetch("/api/alerts");
-        const result = await res.json()
-        if (!res.ok) {
-          throw new Error(result.message || "Unable to load ALerts ")
-        }
-        console.log("Results: ", result)
-        setAlerts(result.alerts)
-      } catch (error) {
-        console.log("Error loading alerts: ", error as Error)
-        setError(error instanceof Error ? error.message : "Unable to load alerts");
-      } finally {
-        setLoading(false)
+
+  const loadAlerts = async () => {
+    setLoading(true);
+    try {
+      const res = await authenticatedFetch("/api/alerts");
+      const result = await res.json()
+      if (!res.ok) {
+        throw new Error(result.message || "Unable to load ALerts ")
       }
-    };
+      console.log("Results: ", result)
+      setAlerts(result.alerts)
+    } catch (error) {
+      console.log("Error loading alerts: ", error as Error)
+      setError(error instanceof Error ? error.message : "Unable to load alerts");
+    } finally {
+      setLoading(false)
+    }
+  };
+
+  useEffect(() => {
     void loadAlerts();
   }, []);
 
-  // const sortedAlerts = [...alerts!].sort((a: Severity, b:Severity) => {
-  //   const order = {
-  //     CRITICAL: 4,
-  //     HIGH: 3,
-  //     MEDIUM: 2,
-  //     LOW: 1,
-  //   };
+  // SORT ALERTS
+  const statusPriority: Record<AlertStatus, number> = {
+    ACTIVE: 0,
+    ACKNOWLEDGED: 1,
+    RESOLVED: 2,
+  };
 
-  //   return order[b.severity] - order[a.severity];
-  // });
+  const severityPriority: Record<Severity, number> = {
+    CRITICAL: 3,
+    HIGH: 2,
+    WARNING: 1,
+    INFO: 0,
+  };
+
+  const sortedAlerts = [...(alerts || [])].sort((a, b) => {
+    const statusA = statusPriority[a.status as AlertStatus] ?? 99;
+    const statusB = statusPriority[b.status as AlertStatus] ?? 99;
+
+    if (statusA !== statusB) {
+      return statusA - statusB;
+    }
+
+    const severityA = severityPriority[a.severity as Severity] ?? 0;
+    const severityB = severityPriority[b.severity as Severity] ?? 0;
+
+    return severityB - severityA;
+  });
+
+
+
+  const handleChangeStatus = async (alertId: string, status: AlertStatus) => {
+    try {
+      if (!alertId || !status) {
+        throw new Error("Alert Id and status are required");
+      }
+
+      const res = await authenticatedFetch(`/api/alerts/${alertId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ status })
+      });
+      const result = await res.json();
+      if (!res.ok || !result.success) {
+        throw new Error(result.message || "Unable to update status, Please try again.");
+      }
+      Alert.alert("Status Updated ", result.message || "Status updated successfully.")
+      void loadAlerts()
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to update alert, \nPlease try again.";
+      Alert.alert("Update Failed.", message)
+      console.log("Error changing status: ", error)
+    }
+  }
 
   return (
     <ScrollView style={styles.container}>
-      <StatusBar
-        backgroundColor='#003657'
-        barStyle="default"
-        translucent={false}
-      />
       <Text style={styles.title}>
         Alerts & Recommendations
       </Text>
@@ -71,20 +114,17 @@ export default function AlertsScreen() {
         loading ? (
           <View style={{ flex: 1, paddingTop: "50%" }}>
             <ActivityIndicator size={'large'} color={theme.colors.accent2} />
-            <Text style={{ marginTop: 16, color: theme.colors.accent2, textAlign: 'center' }}>Just a moment</Text>
+            <Text style={{ marginTop: 16, color: theme.colors.accent2, textAlign: 'center' }}>Just a moment..</Text>
           </View>
         ) : (
-          (alerts && alerts.length > 0) ? (
-
-            alerts.map((item, index) => (
+          (sortedAlerts && sortedAlerts.length > 0) ? (
+            sortedAlerts.map((item) => (
               <AlertItem
-                key={index}
-                alert={item.title}
-                recommendation={item.message}
-                severity={item.severity}
+                key={item.id}
+                alert={item}
+                onChangeStatus={handleChangeStatus}
               />
             ))
-
           ) : (
             <View style={styles.emptyAlert}>
               <Ionicons name="alert-circle-outline" size={40} color={error ? theme.colors.errorText : theme.colors.accent2} />
@@ -98,6 +138,8 @@ export default function AlertsScreen() {
           )
         )
       }
+
+      <View style={{ height: 30 }} />
     </ScrollView>
   );
 }
@@ -126,7 +168,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: theme.colors.surface,
-    fontSize: 20,
+    fontSize: 30,
     fontWeight: "700",
     marginBottom: 16,
   },

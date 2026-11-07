@@ -26,13 +26,9 @@ export default function RootLayout() {
           <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
             <Stack screenOptions={{
               headerShown: false,
-              statusBarStyle: "light",
-              statusBarBackgroundColor: "#003657",
-
             }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="(auth)" />
-              <Stack.Screen name="admin" />
             </Stack>
           </SafeAreaView>
         </KeyboardProvider>

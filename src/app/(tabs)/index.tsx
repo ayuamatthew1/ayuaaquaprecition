@@ -5,7 +5,7 @@ import WaterQualitySummary from "@/src/components/WaterQualitySummary";
 import { useAuth } from "@/src/context/AuthContext";
 import { calculateWaterQuality } from "@/src/utils/calculateWaterQuality";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { Link, router } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { theme } from "../../theme/theme";
@@ -30,11 +30,13 @@ type ApiResponse<T> = {
 };
 
 export default function DashboardScreen() {
-  const { authenticatedFetch } = useAuth();
+  const { authenticatedFetch, user } = useAuth();
   const [reading, setReading] = useState<DashboardReading | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedPond, setSelectedPond] = useState('')
+
+  const isAdmin = user?.role === "ADMIN" || user?.role === "SUPER_ADMIN";
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -71,7 +73,7 @@ export default function DashboardScreen() {
   if (loading) {
     return <View style={styles.centered}>
       <ActivityIndicator color={theme.colors.surface} />
-      <Text>Loading...</Text>
+      <Text style={{ color: theme.colors.surface }}>Loading...</Text>
     </View>;
   }
 
@@ -154,8 +156,15 @@ export default function DashboardScreen() {
       <View style={styles.heading}>
         <View>
           <Text style={styles.title}>Ayua Aquaprecition</Text>
-          <Text style={styles.subtitle}>{reading.pondName} Monitoring Dashboard</Text>
+          <Text style={styles.subtitle}>
+            {reading.pondName} Monitoring Dashboard
+          </Text>
         </View>
+        {isAdmin &&
+          <Link style={styles.link} href="/admin/dashboard">
+            Admin
+          </Link>
+        }
       </View>
       <Text style={styles.timestamp}>{data.timestamp.toDateString()}</Text>
       <ScrollView style={styles.container}>
@@ -260,6 +269,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
+  },
+  link: {
+    
   },
   timestamp: {
     fontSize: 14,

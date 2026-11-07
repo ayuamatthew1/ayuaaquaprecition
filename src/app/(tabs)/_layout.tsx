@@ -1,11 +1,9 @@
-import { useAuth } from "@/src/context/AuthContext"
 import { theme } from "@/src/theme/theme"
 import { Ionicons } from "@expo/vector-icons"
 import { Tabs } from "expo-router"
 
 export default function TabsLayout() {
-    const { user } = useAuth()
-    const isAdmin = user?.role === "ADMIN" || user?.role === "SUPER_ADMIN";
+
     return (
         <Tabs
             screenOptions={{
@@ -62,18 +60,6 @@ export default function TabsLayout() {
                         size={size} color={color} />
                 }}
             /> */}
-
-            {isAdmin && (
-                <Tabs.Screen
-                    name="admin-redirect"
-                    options={{
-                        title: 'Admin',
-                        tabBarIcon: ({ size, color }) => <Ionicons
-                            name="apps"
-                            size={size} color={color} />
-                    }}
-                />
-            )}
 
             <Tabs.Screen
                 name="settings"

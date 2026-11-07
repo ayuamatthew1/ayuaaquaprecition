@@ -4,7 +4,7 @@ import SensorCard from "@/src/components/SensorCard";
 import WaterQualityChart from "@/src/components/WaterQualityChart";
 import { useAuth } from "@/src/context/AuthContext";
 import { theme } from "@/src/theme/theme";
-import { AlertType } from "@/src/types/alert";
+import { PondDetailData } from "@/src/types/pondDetails";
 import { calculateWaterQuality } from "@/src/utils/calculateWaterQuality";
 import { Ionicons } from "@expo/vector-icons";
 import { Link, useLocalSearchParams } from "expo-router";
@@ -23,7 +23,7 @@ export default function PondDetailsScreen() {
   const { id } = useLocalSearchParams();
   const { authenticatedFetch } = useAuth();
   const [loading, setLoading] = useState(true);
-  const [pondData, setPondData] = useState<any>(null);
+  const [pondData, setPondData] = useState<PondDetailData | null>(null);
 
   const [selectedMetric, setSelectedMetric] = useState<
     | "temperature"
@@ -41,7 +41,7 @@ export default function PondDetailsScreen() {
 
       const result = await response.json();
 
-      if (!response.ok || !result.success) {
+      if (!response.ok) {
         throw new Error(result.message);
       }
       console.log("Result: ", result);
@@ -86,7 +86,7 @@ export default function PondDetailsScreen() {
   const device = pondData?.device;
   const pondReadings = device ? device.sensorReadings : []
   const sensor = pondReadings[0] ?? [];
-  const pondSchedules = pondData.schedules ?? [];
+  const pondSchedules = pondData.feedingSchedules ?? [];
   const pondAlerts = pondData.alerts ?? [];
   const hasReadings = pondReadings && pondReadings.length > 0 ? true : false;
 
@@ -106,16 +106,7 @@ export default function PondDetailsScreen() {
 
   const batteryLevel = device?.batteryLevel ?? 0;
   const deviceHealth = device?.status === "ONLINE"
-    ? Math.round(
-      (batteryLevel +
-        (device.signalStrength === "STRONG"
-          ? 100
-          : device.signalStrength === "GOOD"
-            ? 80
-            : device.signalStrength === "FAIR"
-              ? 60
-              : 40)) / 2
-    ) : 0;
+    ? Math.round((batteryLevel + Number(device.signalStrength)) / 2) : 0;
 
   const batteryColor =
     batteryLevel >= 70
@@ -712,7 +703,7 @@ export default function PondDetailsScreen() {
             </Text>
           </View>
         ) : (
-          pondAlerts.map((alert: AlertType) => (
+          pondAlerts.map((alert) => (
             <View
               key={alert.id}
               style={styles.alertCard}
