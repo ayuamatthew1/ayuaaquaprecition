@@ -1,4 +1,5 @@
 import PondCard from "@/src/components/pondComponents/PondCard";
+import Separator from "@/src/components/Saparator";
 import { Images } from "@/src/constants/images";
 import { useAuth } from "@/src/context/AuthContext";
 import { theme } from "@/src/theme/theme";

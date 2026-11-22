@@ -1,9 +1,12 @@
+import Separator from "@/src/components/Saparator";
+import AddScheduleModal from "@/src/components/scheduleCompnents/AddScheduleModal";
+import FeedingScheduleCard from "@/src/components/scheduleCompnents/FeedingScheduleCard";
 import { useAuth } from "@/src/context/AuthContext";
 import { cancelUserFeedingNotifications, requestNotificationPermissions, scheduleFeedingNotification } from "@/src/services/notificationService";
 import { FeedingHistory } from "@/src/types/feedingHistory";
 import { FeedingSchedule } from "@/src/types/feedingSchedule";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -14,8 +17,6 @@ import {
   View,
 } from "react-native";
 import { theme } from "../../theme/theme";
-import FeedingScheduleCard from "@/src/components/scheduleCompnents/FeedingScheduleCard";
-import AddScheduleModal from "@/src/components/scheduleCompnents/AddScheduleModal";
 
 type PondOption = {
   id: string;
@@ -257,9 +258,11 @@ export default function FeedingScheduleScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Feeding Schedule</Text>
-      <Text style={styles.subtitle}>Manage fish feeding times</Text>
+    <View style={theme.mainContainer}>
+      <View style={theme.header}>
+        <Text style={styles.title}>Feeding Schedule</Text>
+        <Text style={styles.subtitle}>Manage fish feeding times</Text>
+      </View>
 
       {loading ? (
         <View style={styles.loadingContainer}>
@@ -267,7 +270,7 @@ export default function FeedingScheduleScreen() {
           <Text style={styles.loadingText}>Loading your schedules…</Text>
         </View>
       ) : (
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
           {schedules.length === 0 ? (
             <View style={styles.emptyState}>
               <Text style={styles.emptyTitle}>No feeding schedules yet</Text>
@@ -293,6 +296,7 @@ export default function FeedingScheduleScreen() {
               />
             ))
           )}
+          <Separator />
         </ScrollView>
       )}
 

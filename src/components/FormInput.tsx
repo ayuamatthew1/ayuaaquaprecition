@@ -10,17 +10,18 @@ import {
 interface Props extends TextInputProps {
   label: string;
   error?: string;
+  labelColor?: string
 }
 
 export default function FormInput({
   label,
   error,
+  labelColor = theme.colors.primary,
   ...props
 }: Props) {
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
-
+      <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
       <TextInput
         placeholderTextColor="#888"
         style={[

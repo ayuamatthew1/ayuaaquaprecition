@@ -1,6 +1,6 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Picker } from "@react-native-picker/picker";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -9,12 +9,12 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  View,
+  View
 } from "react-native";
 import { theme } from "../../theme/theme";
+import FormInput from "../FormInput";
 
 const DAYS = [
   "Mon",
@@ -142,7 +142,9 @@ export default function AddScheduleModal({
 
               <ScrollView
                 contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
+
               >
 
                 <Text style={styles.sectionTitle}>
@@ -151,6 +153,7 @@ export default function AddScheduleModal({
 
                 <View style={styles.pickerContainer}>
                   <Picker
+                    style={{ color: theme.colors.primary }}
                     selectedValue={feedType}
                     onValueChange={(itemValue) =>
                       setFeedType(itemValue)
@@ -171,6 +174,7 @@ export default function AddScheduleModal({
 
                 <View style={styles.pickerContainer}>
                   <Picker
+                    style={{ color: theme.colors.primary }}
                     selectedValue={pondId}
                     onValueChange={(itemValue) =>
                       setPondId(itemValue)
@@ -187,12 +191,15 @@ export default function AddScheduleModal({
                 </View>
 
                 <View >
-                  <TextInput
+
+
+                  <FormInput
+                    label="Quantity"
+                    labelColor="white"
                     placeholder="Quantity"
                     value={quantity}
                     onChangeText={setQuantity}
                     keyboardType="numeric"
-                    style={styles.input}
                   />
 
                   <Text style={styles.sectionTitle}>
@@ -201,6 +208,7 @@ export default function AddScheduleModal({
 
                   <View style={styles.pickerContainer}>
                     <Picker
+                      style={{ color: theme.colors.primary }}
                       selectedValue={unit}
                       onValueChange={(itemValue) =>
                         setUnit(itemValue)
@@ -329,7 +337,7 @@ const styles = StyleSheet.create({
   container: {
     width: "100%",
     maxHeight: "90%",
-    backgroundColor: theme.colors.secondary,
+    backgroundColor: theme.colors.background,
     borderRadius: 20,
     padding: 20,
   },
@@ -345,12 +353,6 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
 
-  input: {
-    backgroundColor: "#fff",
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 12,
-  },
 
   timeButton: {
     backgroundColor: "#fff",
