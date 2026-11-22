@@ -1,5 +1,5 @@
 import { Picker } from "@react-native-picker/picker";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -65,14 +65,19 @@ export default function AddFishModal({
                 <View style={styles.pickerContainer}>
                   {
                     devices.length === 0 ?
-                      <Text style={{ padding: 15 }}>No Available device</Text>
+                      <Text style={{ padding: 15 }}>No unassigned device</Text>
                       :
                       <Picker
+                        style={{ color: theme.colors.primary }}
                         selectedValue={deviceId}
                         onValueChange={(itemValue) =>
                           setDeviceId(itemValue)
                         }
                       >
+                        <Picker.Item
+                          label={"Select Device"}
+                          value={""}
+                        />
                         {
                           devices.map((item) => (
                             <Picker.Item

@@ -31,7 +31,7 @@ export const theme = {
 
   header: {
     backgroundColor: "#013d63",
-    paddingHorizontal: 16,
+    padding: 10,
     borderEndEndRadius: 30,
     borderStartEndRadius: 30
   },
