@@ -1,6 +1,6 @@
 import { theme } from "@/src/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -86,6 +86,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 15,
     fontSize: 15,
+    color: theme.colors.primary
   },
 
   errorBorder: {

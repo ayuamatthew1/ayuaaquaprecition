@@ -1,5 +1,4 @@
 import { theme } from "@/src/theme/theme";
-import React from "react";
 import {
   StyleSheet,
   Text,
@@ -46,13 +45,14 @@ const styles = StyleSheet.create({
   label: {
     marginBottom: 8,
     fontWeight: "600",
-    color: theme.colors.secondary,
+    color: theme.colors.primary,
   },
 
   input: {
     backgroundColor: "#fff",
     borderWidth: 1,
     borderColor: "#ddd",
+    color: theme.colors.primary,
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 15,

@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 28,
     fontSize: 15,
-    color: "#666",
+    color: "#dbdada",
   },
 
   button: {

@@ -1,7 +1,9 @@
+import FormInput from "@/src/components/FormInput";
+import PasswordInput from "@/src/components/PasswordInput";
 import { Images } from "@/src/constants/images";
 import { useAuth } from "@/src/context/AuthContext";
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -9,7 +11,6 @@ import {
   Platform,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View
 } from "react-native";
@@ -49,22 +50,21 @@ export default function LoginScreen() {
     <View style={styles.container}>
       <Image source={Images.logo} style={styles.logo} />
       <Text style={styles.title}>Welcome Back</Text>
-
-      <TextInput
-        placeholder="Email | Phone"
-        style={styles.input}
+      <FormInput
+        label="Email | Phone"
+        placeholder="agera@example.com | 0803..."
+        keyboardType="email-address"
+        autoCapitalize="none"
         value={identifier}
         onChangeText={setIdentifier}
       />
 
-      <TextInput
-        placeholder="Password"
-        style={styles.input}
-        secureTextEntry
+      <PasswordInput
+        label="Password"
+        placeholder="********"
         value={password}
         onChangeText={setPassword}
       />
-
       {message ? <Text style={styles.message}>{message}</Text> : null}
       <TouchableOpacity
         onPress={handleLogin}
@@ -109,6 +109,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     borderWidth: 1,
     borderColor: "#ddd",
+    color: theme.colors.primary
   },
 
   button: {

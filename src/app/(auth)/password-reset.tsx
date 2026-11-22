@@ -1,5 +1,7 @@
+import FormInput from "@/src/components/FormInput";
+import { theme } from "@/src/theme/theme";
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -15,21 +17,19 @@ export default function PasswordResetScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Reset Password</Text>
-
-      <TextInput
-        placeholder="Email"
-        style={styles.input}
-        value={email}
-        onChangeText={setEmail}
+      <FormInput
+        label="Email"
+        placeholder="john@example.com"
         keyboardType="email-address"
         autoCapitalize="none"
+        value={email}
+        onChangeText={setEmail}
       />
-
       <TouchableOpacity style={styles.button}>
         <Text style={styles.buttonText}>Send Reset Link</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => router.push("/login")}>
+      <TouchableOpacity onPress={() => router.push("/login-screen")}>
         <Text style={styles.linkText}>Back to Login</Text>
       </TouchableOpacity>
     </View>
@@ -49,15 +49,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     marginBottom: 24,
     color: "#003657",
-  },
-
-  input: {
-    backgroundColor: "#fff",
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: "#ddd",
   },
 
   button: {
