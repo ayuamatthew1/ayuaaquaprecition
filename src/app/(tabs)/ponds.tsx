@@ -6,7 +6,7 @@ import { FishItem } from "@/src/types/fishItem";
 import { PondWithFishBatch } from "@/src/types/pondsWithFish";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -240,12 +240,12 @@ export default function PondsScreen() {
   }
 
   return (
-    <>
-      <ScrollView style={styles.container}>
-        <View style={styles.headerContainer}>
-          <Text style={styles.title}>Ponds Management.</Text>
-          <Text style={styles.subtitle}>Manage all hatchery ponds</Text>
-        </View>
+    <View style={theme.mainContainer}>
+      <View style={theme.header}>
+        <Text style={styles.title}>Ponds Management.</Text>
+        <Text style={styles.subtitle}>Manage all hatchery ponds</Text>
+      </View>
+      <ScrollView style={theme.container}>
         <View style={styles.imageContainer}>
           <Image source={Images.pond} style={styles.img} />
         </View>
@@ -293,35 +293,22 @@ export default function PondsScreen() {
       <TouchableOpacity style={styles.fab} onPress={() => router.push("/ponds/create")}>
         <Ionicons name="add" size={30} color="#fff" />
       </TouchableOpacity>
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-    padding: 16,
-  },
   imageContainer: {
     width: "100%",
     backgroundColor: theme.colors.surface,
-    borderRadius: 20,
-    padding: 16,
+    borderRadius: 10,
+    padding: 5,
     marginBottom: 16,
   },
   img: {
     width: "100%",
     height: 200, margin: "auto",
     borderRadius: 8
-  },
-  headerContainer: {
-    backgroundColor: theme.colors.primary,
-    padding: 16,
-    margin: -14,
-    marginBottom: 30,
-    borderStartEndRadius: 30,
-    borderEndEndRadius: 30
   },
   title: {
     fontSize: 30,

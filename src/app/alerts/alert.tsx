@@ -2,7 +2,7 @@ import AlertItem from "@/src/components/alertsComponents/AlertItem";
 import { useAuth } from "@/src/context/AuthContext";
 import { theme } from "@/src/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 
 type Severity = "INFO" | "WARNING" | "HIGH" | "CRITICAL";
@@ -106,52 +106,51 @@ export default function AlertsScreen() {
   }
 
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.title}>
-        Alerts & Recommendations
-      </Text>
-      {
-        loading ? (
-          <View style={{ flex: 1, paddingTop: "50%" }}>
-            <ActivityIndicator size={'large'} color={theme.colors.accent2} />
-            <Text style={{ marginTop: 16, color: theme.colors.accent2, textAlign: 'center' }}>Just a moment..</Text>
-          </View>
-        ) : (
-          (sortedAlerts && sortedAlerts.length > 0) ? (
-            sortedAlerts.map((item) => (
-              <AlertItem
-                key={item.id}
-                alert={item}
-                onChangeStatus={handleChangeStatus}
-              />
-            ))
-          ) : (
-            <View style={styles.emptyAlert}>
-              <Ionicons name="alert-circle-outline" size={40} color={error ? theme.colors.errorText : theme.colors.accent2} />
-              {
-                error ?
-                  <Text style={styles.emptyTextError}>{error}</Text>
-                  :
-                  <Text style={styles.emptyText}>No Alerts for now.</Text>
-              }
-            </View>
-          )
-        )
-      }
+    <View style={theme.mainContainer}>
+      <View style={theme.header}>
+        <Text style={styles.title}>
+          Alerts & Recommendations
+        </Text>
+      </View>
 
-      <View style={{ height: 30 }} />
-    </ScrollView>
+      <ScrollView style={theme.container}>
+        {
+          loading ? (
+            <View style={{ flex: 1, paddingTop: "50%" }}>
+              <ActivityIndicator size={'large'} color={theme.colors.accent2} />
+              <Text style={{ marginTop: 16, color: theme.colors.accent2, textAlign: 'center' }}>Just a moment..</Text>
+            </View>
+          ) : (
+            (sortedAlerts && sortedAlerts.length > 0) ? (
+              sortedAlerts.map((item) => (
+                <AlertItem
+                  key={item.id}
+                  alert={item}
+                  onChangeStatus={handleChangeStatus}
+                />
+              ))
+            ) : (
+              <View style={styles.emptyAlert}>
+                <Ionicons name="alert-circle-outline" size={40} color={error ? theme.colors.errorText : theme.colors.accent2} />
+                {
+                  error ?
+                    <Text style={styles.emptyTextError}>{error}</Text>
+                    :
+                    <Text style={styles.emptyText}>No Alerts for now.</Text>
+                }
+              </View>
+            )
+          )
+        }
+
+        <View style={{ height: 50 }} />
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 20,
-    backgroundColor: theme.colors.background,
-    // flex: 1,
-    // justifyContent: "center",
-    // alignItems: "center",
-  },
+
   emptyAlert: {
     flex: 1,
     alignItems: "center",

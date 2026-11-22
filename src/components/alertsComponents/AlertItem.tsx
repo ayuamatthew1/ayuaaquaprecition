@@ -1,7 +1,7 @@
 import { theme } from "@/src/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
-import React, { useState } from "react";
+import { useState } from "react";
 import { Keyboard, Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 
@@ -110,16 +110,17 @@ export default function AlertItem({ alert, onChangeStatus }: AlertItemComponentP
         >
           {alert.status}
         </Text>
+        {
+          alert.status !== "RESOLVED" &&
 
-        <TouchableOpacity
-          style={[styles.actionButton,
-          alert.status === "RESOLVED" && styles.disabledText
-          ]}
-          onPress={() => setShowModal(true)}
-          disabled={alert.status === "RESOLVED"}
-        >
-          <Text style={{ color: theme.colors.surface }}>Take Action </Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.actionButton,
+            ]}
+            onPress={() => setShowModal(true)}
+          >
+            <Text style={{ color: theme.colors.surface }}>Take Action </Text>
+          </TouchableOpacity>
+        }
       </View>
 
       <Modal
@@ -147,6 +148,8 @@ export default function AlertItem({ alert, onChangeStatus }: AlertItemComponentP
                     <Picker
                       selectedValue={status}
                       onValueChange={setStatus}
+                      style={styles.pickerText}
+
                     >
                       <Picker.Item
                         label="Select status"
@@ -294,7 +297,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderColor: "#dcdcdc"
   },
-
+  pickerText: { 
+    color: theme.colors.primary,
+    fontWeight: "bold" 
+  },
   scrollContent: {
     paddingBottom: 10,
   },

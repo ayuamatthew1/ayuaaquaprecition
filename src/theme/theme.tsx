@@ -28,4 +28,21 @@ export const theme = {
     lg: 12,
     xl: 20,
   },
+
+  header: {
+    backgroundColor: "#013d63",
+    paddingHorizontal: 16,
+    borderEndEndRadius: 30,
+    borderStartEndRadius: 30
+  },
+  mainContainer: {
+    backgroundColor: '#003657',
+    flex: 1,
+  },
+
+  container: {
+    flex: 1,
+    // backgroundColor: ,
+    padding: 16,
+  },
 };

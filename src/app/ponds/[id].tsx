@@ -8,7 +8,7 @@ import { PondDetailData } from "@/src/types/pondDetails";
 import { calculateWaterQuality } from "@/src/utils/calculateWaterQuality";
 import { Ionicons } from "@expo/vector-icons";
 import { Link, useLocalSearchParams } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -226,7 +226,7 @@ export default function PondDetailsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={theme.header}>
         <Text style={styles.title}>
           {pondData.name}
         </Text>
@@ -770,14 +770,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
     padding: 16,
   },
-  header: {
-    backgroundColor: "#013d63",
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 10,
-    borderEndEndRadius: 30,
-    borderEndStartRadius: 30
-  },
+
   title: {
     fontSize: 30,
     fontWeight: "700",
