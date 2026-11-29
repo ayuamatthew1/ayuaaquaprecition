@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1087816923988",
+    "project_id": "ayua-aquaprecition",
+    "storage_bucket": "ayua-aquaprecition.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1087816923988:android:47bad76818b38f3fb1a6c1",
+        "android_client_info": {
+          "package_name": "com.ayuamatthew.ayuaaquapresitionapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAoh_2dnvvJfPw7EQZIbV57UU9OAcbkEmw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

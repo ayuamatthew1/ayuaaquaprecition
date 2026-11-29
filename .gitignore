@@ -47,3 +47,5 @@ app-example
 /prisma/generated/prisma
 separated_expo_api
 ayuaaquaprecition-backend
+
+ayua-aquaprecition-firebase-fbsvc.json

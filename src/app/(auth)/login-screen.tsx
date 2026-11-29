@@ -2,6 +2,7 @@ import FormInput from "@/src/components/FormInput";
 import PasswordInput from "@/src/components/PasswordInput";
 import { Images } from "@/src/constants/images";
 import { useAuth } from "@/src/context/AuthContext";
+import { usePushNotifications } from "@/src/utils/pushNotifications";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -16,9 +17,11 @@ import {
 } from "react-native";
 import { theme } from "../../theme/theme";
 
+
 export default function LoginScreen() {
   const router = useRouter();
   const { signIn } = useAuth();
+  const { registerForPushNotifications } = usePushNotifications();
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -30,6 +33,14 @@ export default function LoginScreen() {
       setLoading(true);
       setMessage("");
       await signIn(identifier, password);
+
+      try {
+        const result = await registerForPushNotifications();
+        Alert.alert("Fail to save device token. ", result || "Please activate in settings.")
+      } catch (error) {
+        console.warn("Push registration failed:", error);
+      }
+
       router.replace("/");
 
     } catch (error: any) {
